@@ -2,14 +2,72 @@
 import json
 import urllib.request
 import urllib.error
+from datetime import datetime, timedelta, timezone
 
 REGIONAL = "https://api.carbonintensity.org.uk/regional/postcode/{outcode}"
+
+# Europe/London when the runtime has IANA data. TRMNL's Python image may not,
+# so the civil-time rule below is the fallback. UK clocks jump forward at
+# 01:00 UTC on the last Sunday in March and back at 01:00 UTC on the last
+# Sunday in October (BST = UTC+1, GMT = UTC+0).
+try:
+    from zoneinfo import ZoneInfo
+
+    LONDON = ZoneInfo("Europe/London")
+except Exception:
+    LONDON = None
 
 
 def _get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "trmnl-uk-carbon/1.0"})
     with urllib.request.urlopen(req, timeout=10) as resp:
         return json.load(resp)
+
+
+def _last_sunday(year, month):
+    if month == 12:
+        first_next = datetime(year + 1, 1, 1)
+    else:
+        first_next = datetime(year, month + 1, 1)
+    last = first_next - timedelta(days=1)
+    return last - timedelta(days=(last.weekday() - 6) % 7)
+
+
+def _london_offset(dt_utc):
+    """UTC offset of Europe/London at this instant. Boundaries are 01:00 UTC."""
+    wall = dt_utc.astimezone(timezone.utc).replace(tzinfo=None)
+    start = _last_sunday(wall.year, 3).replace(hour=1)
+    end = _last_sunday(wall.year, 10).replace(hour=1)
+    if start <= wall < end:
+        return timedelta(hours=1)
+    return timedelta(0)
+
+
+def _parse_utc(iso):
+    text = (iso or "").strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _london_hhmm(iso):
+    """HH:MM in Europe/London. The API stamps are UTC, so slicing [11:16] is an hour behind during BST."""
+    dt = _parse_utc(iso)
+    if dt is None:
+        raw = iso or ""
+        return raw[11:16] if len(raw) >= 16 else ""
+    if LONDON is not None:
+        try:
+            return dt.astimezone(LONDON).strftime("%H:%M")
+        except Exception:
+            pass
+    return (dt + _london_offset(dt)).strftime("%H:%M")
 
 
 def run(input):
@@ -74,8 +132,8 @@ def run(input):
         inten = slot.get("intensity") or {}
         # skip past slots that already have actual when we have enough future
         forecast.append({
-            "from": (slot.get("from") or "")[11:16],
-            "to": (slot.get("to") or "")[11:16],
+            "from": _london_hhmm(slot.get("from") or ""),
+            "to": _london_hhmm(slot.get("to") or ""),
             "gco2": inten.get("forecast"),
             "index": (inten.get("index") or "").title(),
             "has_actual": inten.get("actual") is not None,
