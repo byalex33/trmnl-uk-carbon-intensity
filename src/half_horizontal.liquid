@@ -1,19 +1,23 @@
 <div class="layout layout--col gap--xsmall">
   <div class="flex flex--row flex--between">
     <div>
-      <span class="value value--large value--tnums">{{ gco2 }}</span>
-      <span class="label">gCO₂/kWh · {{ index }}</span>
+      <span class="value value--large lg:value--xxlarge value--tnums">{{ gco2 }}</span>
+      <span class="label lg:label--large">gCO₂/kWh · {{ index }}</span>
     </div>
     <div>
-      <span class="label label--small">Top fuels</span>
+      <span class="label label--small lg:label--large">Top fuels</span>
       {% for m in mix limit:3 %}
-        <span class="label">{{ m.fuel }} {{ m.perc }}%</span>
+        <span class="label lg:label--large">{{ m.fuel }} {{ m.perc }}%</span>
       {% endfor %}
     </div>
   </div>
-  <div class="flex flex--row gap--small">
+  <div class="flex flex--row gap--small lg:gap--large">
     {% for f in forecast limit:4 %}
-      <span class="label label--small">{{ f.from }} {{ f.gco2 }}</span>
+      <span class="label label--small lg:hidden">{{ f.from }} {{ f.gco2 }}</span>
+      <span class="hidden lg:flex lg:gap--small">
+        <span class="label label--large">{{ f.from }}</span>
+        <span class="value value--large value--tnums">{{ f.gco2 }}</span>
+      </span>
     {% endfor %}
   </div>
 </div>

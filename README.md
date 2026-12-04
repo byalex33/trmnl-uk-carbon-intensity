@@ -18,7 +18,7 @@ An outward code must be a valid UK outcode that includes the sector digit, such 
 ## Shows
 
 - Current national or regional intensity in gCO₂/kWh, plus the index band
-- The next few half-hour forecast slots
+- The next few half-hour forecast slots, labelled in UK local time (Europe/London). Times stay on GMT in winter and move forward one hour during British Summer Time.
 - Generation mix percent (gas, wind, nuclear, solar, imports, and more)
 
 Layouts: full, half horizontal, half vertical, and quadrant.

@@ -1,11 +1,11 @@
 <div class="layout layout--col gap--xsmall">
-  <span class="value value--large value--tnums">{{ gco2 }}</span>
-  <span class="label">gCO₂/kWh · {{ index }}</span>
+  <span class="value value--large lg:value--xxlarge value--tnums">{{ gco2 }}</span>
+  <span class="label lg:label--large">gCO₂/kWh · {{ index }}</span>
   {% for m in mix limit:5 %}
     <div class="item">
       <div class="content">
-        <span class="title title--small">{{ m.fuel }}</span>
-        <span class="label label--small">{{ m.perc }}%</span>
+        <span class="title title--small lg:title--large">{{ m.fuel }}</span>
+        <span class="label label--small lg:label--large">{{ m.perc }}%</span>
       </div>
     </div>
   {% endfor %}
